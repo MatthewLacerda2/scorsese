@@ -182,9 +182,7 @@ Requests have a consequence worth naming: a line is audited when somebody
 thinks to ask about it, and otherwise never. A module whose tests were later
 weakened, or whose assertions moved to another crate, has nothing looking at
 it. So `.github/workflows/mutation-sweep.yml` sweeps the rest — no `--in-diff`,
-the whole crate — **one crate a run, and only when dispatched by hand**: no
-workflow in this repository but `ci.yml` runs on a schedule, and
-`test_no_scheduled_signals.py` holds that.
+the whole crate — **one crate a run, and only when dispatched by hand**:
 
 ```sh
 gh issue reopen 341                                      # where it reports
