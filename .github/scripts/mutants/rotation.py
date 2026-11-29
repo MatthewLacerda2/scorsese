@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Which crate the weekly mutation sweep is on, derived from the surface itself.
+"""Which crate the mutation sweep is on this week, derived from the surface itself.
 
-`.github/workflows/mutation-sweep.yml` sweeps one whole crate a week, cycling.
+`.github/workflows/mutation-sweep.yml` sweeps one whole crate a run, and its
+`rotation` choice cycles through them by calendar week.
 It used to cycle over a hand-written list of four crate names, beside
 `.cargo/mutants.toml`'s `examine_globs`, and nothing held the two together:
 #428 put `crates/providers/src/synth/` on the surface and the rotation never
@@ -93,7 +94,7 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     """The argv contract the workflow and the tests share."""
     parser = argparse.ArgumentParser(
         prog="mutants/rotation.py",
-        description="The weekly mutation sweep's rotation, read from .cargo/mutants.toml.",
+        description="The mutation sweep's rotation, read from .cargo/mutants.toml.",
     )
     parser.add_argument("--root", type=Path, default=ROOT, help="the repository root")
     commands = parser.add_subparsers(dest="command", required=True)

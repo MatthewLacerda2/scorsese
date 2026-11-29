@@ -30,8 +30,8 @@
 # Gates block; signals inform (CLAUDE.md, "Gates vs. signals"). `make gates`
 # runs only gates. `make coverage`, `make mutants` and `make mutants-remote` are
 # signals and are opt-in precisely so a local run never trains anyone to treat
-# one as the other. CI runs neither on a pull request (#651): coverage runs
-# weekly on `main`, mutation weekly by crate and otherwise only when asked.
+# one as the other. CI runs neither on a pull request (#651) and neither on a
+# schedule: both run only when asked.
 #
 # The last line `gates` prints is about one of those signals, and it is a
 # *report* rather than a run: whether `make mutants` has been run on this

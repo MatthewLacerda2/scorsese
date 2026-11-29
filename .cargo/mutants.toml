@@ -6,7 +6,7 @@
 # `make mutants-remote` dispatching `.github/workflows/mutants-on-request.yml`,
 # or `make mutants` locally — scoped to the crate, files or diff an agent names,
 # and `.github/workflows/mutation-sweep.yml`, which sweeps one whole crate of the
-# surface below every week so that the code nobody asked about is audited too.
+# surface below when dispatched, so that the code nobody asked about can be audited too.
 # No pull request runs it (#651). `docs/mutation-testing.md` holds the policy this file implements —
 # including what to do with a survivor.
 #
@@ -198,11 +198,11 @@
 #   The `mutants` job runs `--in-diff`, so this file decides which of a diff's
 #   changed lines are mutable and never how many get mutated. 66 is a ceiling
 #   nobody pays per pull request.
-# - **What the weekly sweep pays: a fifth week.** The sweep's rotation is
+# - **What the sweep pays: a slot of its own.** The sweep's rotation is
 #   derived from the globs below (`.github/scripts/mutants/rotation.py`, #431),
-#   so `scorsese-providers` is a slot of its own and every crate's re-audit is
-#   five weeks rather than four. It was briefly a gap instead: the rotation
-#   was a hand-written list that did not include it.
+#   so `scorsese-providers` is one more crate a sweep can be dispatched over.
+#   It was briefly a gap instead: the rotation was a hand-written list that did
+#   not include it.
 #
 # What #760's widening cost, measured in a cloud container (4 cores, 15 GB,
 # `CARGO_INCREMENTAL=0`), cargo-mutants 27.1.0:
@@ -219,7 +219,7 @@
 #   baseline included: about 72s a mutant (35-190s to build, ~27s to test), so
 #   ~36s of wall clock each with two running. **Extrapolated, not measured:**
 #   1006 × 36s ≈ 10 hours, against the sweep's five-hour step. #790 split
-#   every week into four parallel shards merged back into one report, which
+#   every sweep into four parallel shards merged back into one report, which
 #   puts mcp at ~2½ hours a shard by the same extrapolation; a shard that is
 #   still cut short says so (the sweep reports a truncated run as one).
 # - **What a request pays: nothing until it touches these paths**, and then by
@@ -1067,7 +1067,7 @@ test_tool = "nextest"
 #   change to `scorsese-compositor` rebuilds `scorsese-render` and
 #   `scorsese-golden` behind it and then renders 44 fixtures through ffmpeg.
 #   Those 224 go from about twelve minutes to over four hours on the machine this
-#   is developed on, against the six-hour job limit the weekly sweep already
+#   is developed on, against the six-hour job limit the sweep already
 #   sizes itself to.
 # - **It is two settings, not one.** At the 30-second floor above, the
 #   golden-inclusive run reports TIMEOUT instead of an outcome — two of its first

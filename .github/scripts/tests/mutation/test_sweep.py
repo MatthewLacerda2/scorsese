@@ -35,7 +35,7 @@ class TheSweepsIssueBody(unittest.TestCase):
         self.assertIn("| 2026-08-17 | `scorsese-core` |", out)
 
     def test_the_previous_readings_survive_and_the_new_one_goes_on_top(self) -> None:
-        # The whole point of a schedule: one catch rate is a number, and the
+        # The whole point of a history: one catch rate is a number, and the
         # question the sweep exists to answer is whether it is moving.
         old = (
             "<!-- mutation-sweep:history -->\n"
