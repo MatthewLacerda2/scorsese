@@ -731,8 +731,8 @@ jobs:
   # nothing, and the mutation shards held runners sibling pull requests were
   # queueing for. They now run elsewhere:
   #
-  # - `coverage.yml` — weekly on `main`, or dispatched by hand.
-  # - `mutation-sweep.yml` — weekly, one crate at a time.
+  # - `coverage.yml` — dispatched by hand.
+  # - `mutation-sweep.yml` — dispatched by hand, one crate at a time.
   # - `mutants-on-request.yml` — dispatched by `make mutants-remote SCOPE=…`,
   #   over exactly the crate, files or branch diff an agent names.
   #

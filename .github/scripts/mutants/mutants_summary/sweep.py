@@ -12,7 +12,7 @@ from .shortfall import cut_short
 # ---------------------------------------------------------------------------
 #
 # A line is audited when somebody asks about it (#651). The
-# scheduled sweep audits the rest, one crate at a time, and reports into a
+# sweep audits the rest, one crate at a time, and reports into a
 # single issue it rewrites in place — a monthly pile of comments is a pile
 # nobody reads.
 #
@@ -38,7 +38,7 @@ HISTORY_HEADING = [
     "| --- | --- | --- | --- | --- | --- | --- |",
 ]
 
-# Two years and change of weekly rows. The cap exists because an issue body is
+# Two years and change of rows at one a week. The cap exists because an issue body is
 # capped too (65 536 characters), and a trend that silently stopped updating
 # because the body got too long would be the worst of both.
 HISTORY_LIMIT = 120

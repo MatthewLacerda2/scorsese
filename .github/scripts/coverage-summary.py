@@ -18,7 +18,7 @@ as on a runner, and python3 is the one of the two that is always already there.
 
 This never exits non-zero over a coverage number, and there is deliberately no
 threshold to compare against. Coverage audits quality; it does not prove
-correctness. See `.github/workflows/coverage.yml`, which runs it weekly.
+correctness. See `.github/workflows/coverage.yml`, which runs it when dispatched.
 """
 
 from __future__ import annotations

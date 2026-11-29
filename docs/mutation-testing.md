@@ -35,7 +35,7 @@ of them on a merge's clock:
 - **On request, on GitHub's runners** — `make mutants-remote SCOPE=…`, over
   exactly the crate, files or branch diff named. [Running it](#running-it).
 - **On this machine** — `make mutants`, the branch's diff.
-- **Weekly, a crate at a time** — [the scheduled sweep](#the-scheduled-sweep).
+- **A whole crate, by hand** — [the sweep](#the-sweep).
 
 Nothing any of them finds can fail a build or block a merge. What *can* turn an
 on-request run red is the absence of an honest answer: a collapsed surface, a
@@ -141,7 +141,7 @@ count of mutations in scope is free *up front*:
   did not reach. `.github/scripts/mutants/merge.py` puts the shards back
   together, and a shard that was stopped, or that never reported at all, leaves
   the merged run stamped as unfinished. A whole large crate can land here
-  (`scorsese-zimmer` is past 3000 mutants); a narrower glob, or the weekly
+  (`scorsese-zimmer` is past 3000 mutants); a narrower glob, or the
   sweep, is the answer to that.
 
 The budget is enforced *inside* the step, measured from the job's start (#601),
@@ -176,17 +176,27 @@ address space it never touches and cannot start under the cap, so the cap is a
 soft limit and the shards launch the browser through `tools/chromium/uncapped`,
 which raises it for that process alone (#1744).
 
-## The scheduled sweep
+## The sweep
 
 Requests have a consequence worth naming: a line is audited when somebody
 thinks to ask about it, and otherwise never. A module whose tests were later
 weakened, or whose assertions moved to another crate, has nothing looking at
 it. So `.github/workflows/mutation-sweep.yml` sweeps the rest — no `--in-diff`,
-the whole crate — every Saturday, **one crate at a time, cycling**. The crates
+the whole crate — **one crate a run, and only when dispatched by hand**: no
+workflow in this repository but `ci.yml` runs on a schedule, and
+`test_no_scheduled_signals.py` holds that.
+
+```sh
+gh issue reopen 341                                      # where it reports
+gh workflow run mutation-sweep.yml -f crate=scorsese-core
+```
+
+The crates
 are not listed anywhere: `.github/scripts/mutants/rotation.py` reads them out
 of `examine_globs` in `.cargo/mutants.toml`, one week for each crate a glob
 points into, in the order the globs first name it — today `core`,
-`compositor`, `render`, `zimmer`, `providers` and `mcp`, every six weeks. It used to
+`compositor`, `render`, `zimmer`, `providers` and `mcp` — and the default
+`crate=rotation` takes whichever the calendar week is on. It used to
 be a hand-written list, and when `providers`' `synth/` subtree joined the
 surface the list never heard of it (#431); a glob added now is a week added.
 The workflow's hand-pickable `workflow_dispatch` list is the one copy left,
@@ -199,24 +209,26 @@ collapsed — the count and the floor, never a catch rate — and fails the job.
 A missing row would read like a sweep that never ran, and a percentage over
 six mutants would be a lie in a column read for its shape.
 
-Rotation and not one big monthly run, for a reason that was measured rather
-than assumed: the whole surface extrapolates to seven to ten hours on a
-GitHub-hosted runner against a six-hour job limit, and a monthly cadence would
-also miss the seven-day cache eviction and build cold every time. The workflow's
+A crate at a time and not the whole surface in one run, for a reason that was
+measured rather than assumed: the whole surface extrapolates to seven to ten
+hours on a GitHub-hosted runner against a six-hour job limit. The workflow's
 header carries the arithmetic and says plainly which half of it is a
 measurement. One crate alone did not fit either: `mcp`'s 1006 mutants
 extrapolate to about ten hours against the five-hour step (each mutant rebuilds
 a crate sitting on `render` and `providers`; `.cargo/mutants.toml` has the
-measurement). So every week's crate runs as four parallel shards
+measurement). So every sweep's crate runs as four parallel shards
 (`cargo mutants --shard k/4`), merged back into one report by
 `mutants/merge.py` exactly as a request's are (#790). The subject is still the
-whole crate every week, so its history row stays comparable; only the wall
+whole crate every time, so its history row stays comparable; only the wall
 clock is divided.
 
 It reports into **one issue that rewrites itself** — [#341][sweep] — using the
 same renderer every other mutation report goes through. The report at the top is
 replaced every run; the catch-rate table underneath only ever gains a row,
 because one catch rate is a number and the question is whether it is moving.
+The issue is closed while nobody is sweeping, and the sweep refuses a closed
+one before it builds anything: reopen it first, close it once the report is
+read.
 
 A sweep that is cut short says so, in the report and in its history row. A
 truncated sweep reporting as a complete one is the one outcome worse than no

@@ -250,7 +250,7 @@ database that applied a different version of a file (#1223).
 the run ends. So **Docker is needed for `make gates`**, unless
 `SCORSESE_TEST_DATABASE_URL` names a Postgres the tests may create and drop
 databases on. An ambient `DATABASE_URL` is deliberately ignored, so a test run
-never touches the development database. CI's `check` job and the weekly coverage
+never touches the development database. CI's `check` job and the coverage
 workflow start a native Postgres 17 with `tools/ci-postgres` instead, from the
 PostgreSQL project's apt repository rather than an image, since every
 registry's anonymous limit was hit from GitHub's shared runners (#1260).

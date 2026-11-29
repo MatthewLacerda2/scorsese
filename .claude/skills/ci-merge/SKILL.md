@@ -19,9 +19,8 @@ work survives** a session that ends badly; the durable context is the
 **Gates block on correctness; signals inform on quality.** Build, test,
 `clippy -D warnings`, the golden renders and the lint are hard gates: green to
 merge, no exceptions. Coverage, mutation testing and perf tracking are signals:
-they run on a schedule or when asked, never as a job in a pull request's CI
-run, and never block a merge. Coverage runs weekly on `main`; mutation sweeps
-one crate a week and otherwise runs when asked (*The mutation signal* below).
+they run when asked, never on a schedule or as a job in a pull request's CI
+run, and never block a merge (*The mutation signal* below).
 
 **CI is a different computer.** GitHub-hosted `ubuntu-24.04`: cold, no GPU,
 and very often a different ffmpeg build than the one that produced a frame
@@ -225,8 +224,8 @@ calling a run settled.
 
 **The `CI` run holds gates only.** The one signal in it is the *Prices
 (signal)* step, which can neither fail the run nor hold it. A job that audits
-quality rather than proving correctness belongs in its own scheduled or
-dispatched workflow.
+quality rather than proving correctness belongs in its own dispatched
+workflow.
 
 ## A red ready pull request stays ready
 

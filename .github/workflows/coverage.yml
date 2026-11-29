@@ -1,13 +1,14 @@
 # Coverage: which `pub` items no test reaches. A signal, never a gate.
 #
-# Weekly on `main`, and by hand from the Actions tab or `gh workflow run
-# coverage.yml --ref <branch>` — never on a pull request. It used to run on
-# every ready one, and it was the slowest job there: twelve minutes against the
+# By hand only, from the Actions tab or `gh workflow run coverage.yml --ref
+# <branch>` — never on a pull request, and on no schedule (it read `main`
+# weekly until the project's wind-down). It used to run on
+# every ready pull request, and it was the slowest job there: twelve minutes against the
 # real gate's nine, so every merge in the queue waited three minutes for a
 # report that, by CLAUDE.md's gates-vs-signals rule, could not change whether
 # it merged (#651). The question it answers is about the codebase rather than
-# about one change, so a weekly reading of `main` loses nothing a reader acts
-# on.
+# about one change, so a reading taken when somebody wants one loses nothing a
+# reader acts on.
 #
 # Its own file and not a second job in `mutation-sweep.yml`, which #651 left
 # open. Three reasons, each small and all pointing the same way: the sweep
@@ -52,18 +53,9 @@
 # - Integration tests themselves (`crates/*/tests/**`) — llvm-cov omits test
 #   targets from the report by default, which is right: a test file is 100%
 #   covered by definition and counting it would only dilute the number.
-#
-# `schedule:` fires only from the default branch, and GitHub disables it after
-# 60 days without repository activity — the same caveat `mutation-sweep.yml`
-# states, and checked the same way: on the Actions tab.
 name: Coverage
 
 on:
-  # Mondays, 05:23 UTC: off the hour, for the reason the sweep's cron gives,
-  # and on a different day from the sweep (Saturdays since #790) so the two
-  # are never cold-building on the account's runners at once.
-  schedule:
-    - cron: "23 5 * * 1"
   workflow_dispatch:
 
 permissions:
@@ -132,8 +124,8 @@ jobs:
           echo "SCORSESE_CHROME_NO_SANDBOX=1" >> "$GITHUB_ENV"
 
       # Its own cache key: instrumented builds carry different RUSTFLAGS and
-      # would otherwise thrash the artifacts `check` depends on. Read weekly,
-      # which is inside GitHub's seven-day eviction, so it stays warm.
+      # would otherwise thrash the artifacts `check` depends on. GitHub evicts
+      # it after seven days without a read, so a run after a quiet week is cold.
       - name: Rust cache
         uses: Swatinem/rust-cache@v2
         with:
