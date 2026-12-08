@@ -1,7 +1,7 @@
 //! What a generated still asks for, beyond the sentence.
 //!
 //! The sibling of [`super::video`], and shorter, because a still has no length
-//! and no model to choose: every still is Nano Banana 2.1's, and [`limits`]
+//! and no model to choose: every still is Nano Banana 3's, and [`limits`]
 //! holds what it can be asked for.
 //!
 //! **Resolution is the money lever**, so it is a field and never implied. The

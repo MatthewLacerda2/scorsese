@@ -101,7 +101,7 @@ fn a_rejected_key_is_an_auth_failure_and_a_bad_request_a_refusal() {
     assert!(matches!(&step.verdict, Verdict::Refused { said } if said.contains("image_size")));
 }
 
-/// 2.1 at 1K is $0.0336 a picture and the prompt a fraction of a cent:
+/// Nano Banana 3 at 1K is $0.0336 a picture and the prompt a fraction of a cent:
 /// four cents, rounded up once — and the PNG probe is a second such still.
 #[test]
 fn the_still_costs_four_cents_and_the_part_two_stills() {
@@ -113,7 +113,7 @@ fn the_still_costs_four_cents_and_the_part_two_stills() {
 fn a_model_served_for_drawing_and_batches_is_ok() {
     let step = model_step(Ok(parsed("gemini/model.json")));
     assert_eq!(step.verdict, Verdict::Ok, "{step:?}");
-    assert_eq!(step.call, "GET models/gemini-nano-banana-2.1");
+    assert_eq!(step.call, "GET models/gemini-nano-banana-3");
 }
 
 /// A model that stops taking batches would fail every half-price still, so

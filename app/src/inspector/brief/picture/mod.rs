@@ -3,7 +3,7 @@
 //!
 //! The third brief, beside [`shot`](super::shot) and [`line`](super::line),
 //! and kept apart from both for [`super`]'s reason. There is no model to pick:
-//! every still is Nano Banana 2.1's (#1308), which draws every shape at every
+//! every still is Nano Banana 3's (#1308), which draws every shape at every
 //! size, so both drop-downs offer the whole list.
 //!
 //! **References are listed, not picked.** Which pictures a still is drawn

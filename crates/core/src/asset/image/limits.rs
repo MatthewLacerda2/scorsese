@@ -1,6 +1,6 @@
-//! What a still can be asked for: Nano Banana 2.1's limits.
+//! What a still can be asked for: Nano Banana 3's limits.
 //!
-//! Every still is drawn by **Nano Banana 2.1** (`gemini-nano-banana-2.1`), and
+//! Every still is drawn by **Nano Banana 3** (`gemini-nano-banana-3`), and
 //! by nothing else (#1308): one model is not a choice, so nothing in a brief
 //! names it. What used to be asked of a model is answered here, once.
 //!

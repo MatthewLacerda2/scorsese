@@ -440,7 +440,7 @@ loading.
 ### What a generated still asks for
 
 A `generated_image` is a still that does not exist yet: a prompt, drawn by
-Google's Nano Banana 2.1 (`gemini-nano-banana-2.1`), the one image model
+Google's Nano Banana 3 (`gemini-nano-banana-3`), the one image model
 scorsese uses — there is no model to choose. Once drawn it is a picture like any
 imported `image` — no length of its own, held for as long as its clip says, and
 moved by the same keyframes: a slow push in, a pan across a wide frame, a grade
@@ -474,7 +474,7 @@ and so is moving a reference from one kind to another: the vendor is never told
 the kind, so the request is the same.
 
 **Every limit is Google's**, as its image-generation page documents 2.1, read
-2026-10-15: every one of the fourteen aspects at `1K`, `2K` and `4K`, three
+2026-10-15, and Nano Banana 3's own page keeps, read 2026-12-08: every one of the fourteen aspects at `1K`, `2K` and `4K`, three
 thinking levels, ten objects and four characters.
 
 **`resolution` is the money lever**: the picture is billed per image at a price

@@ -35,9 +35,9 @@ const WAIT: Duration = Duration::from_secs(300);
 /// that and bounds a reply that is something else entirely.
 const MAX_REPLY_BYTES: u64 = 256 * 1024 * 1024;
 
-/// The model every picture is drawn by, Nano Banana 2.1, as the API names it
+/// The model every picture is drawn by, Nano Banana 3, as the API names it
 /// — the only one scorsese uses (#1308).
-pub const MODEL: &str = "gemini-nano-banana-2.1";
+pub const MODEL: &str = "gemini-nano-banana-3";
 
 /// Gemini's image model, reachable.
 #[derive(Debug, Clone)]

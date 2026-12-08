@@ -80,22 +80,21 @@ it sells: there is no row kept only for the audit, and none missing from it.
 
 ## Stills
 
-Every still is drawn by **Nano Banana 2.1** (`gemini-nano-banana-2.1`), the
+Every still is drawn by **Nano Banana 3** (`gemini-nano-banana-3`), the
 one image model scorsese uses (#1308) — there is no model to choose. US dollars
 per **picture**, at the size it is drawn. Standard tier — it has no free tier.
 The batch tier is half of every figure below; see *Stills in a batch*.
 
 | on the wire | 1K | 2K | 4K | input, per 1M tokens |
 | --- | --- | --- | --- | --- |
-| `gemini-nano-banana-2.1` | $0.0336 | $0.0504 | $0.113 | $1.50 |
+| `gemini-nano-banana-3` | $0.0336 | $0.0504 | $0.113 | $1.50 |
 
 Last checked against
-[Google's pricing page](https://ai.google.dev/gemini-api/docs/pricing) (last
-updated 2026-10-14) on **2026-10-15**. Its 1K and 2K figures are the
-[image-generation page](https://ai.google.dev/gemini-api/docs/image-generation)'s
-1,120 and 1,680 output tokens at $30 a million; its 4K figure is not — that
-page says 2,520 tokens, which would be $0.0756. The billing page's $0.113 is
-the one kept, so an estimate that errs, errs high.
+[Nano Banana 3's model page](https://aistudio.google.com/docs/models/gemini-nano-banana-3)
+(latest update December 2026) on **2026-12-08**: the same figures Nano Banana
+2.1 had, each the page's output tokens at $30 a million (1,120, 1,680 and
+3,780; the last is $0.1134, listed as $0.113). It also draws 8K ($0.3402),
+which scorsese does not offer.
 
 ### Stills in a batch
 

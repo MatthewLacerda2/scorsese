@@ -460,7 +460,8 @@ has a *But see*, the line takes the paid lesson's side):
 
 From Google's [image generation guide](https://ai.google.dev/gemini-api/docs/image-generation),
 read 2026-10-08 and re-read 2026-10-15 (the page *last updated 2026-10-09
-UTC*), for Nano Banana 2.1, the model scorsese's `generated_image` uses.
+UTC*), for Nano Banana 2.1, the model scorsese's `generated_image` used
+before Nano Banana 3.
 
 **In a line each**: Google's six best practices, then the rest of the page,
 as the `image` block carries them:
