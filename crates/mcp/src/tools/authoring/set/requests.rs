@@ -166,7 +166,7 @@ pub(super) fn video_schema(_: &mut SchemaGenerator) -> Schema {
 /// The `image` argument's schema.
 ///
 /// The values are read off the core's own lists, so a size or shape the format
-/// gains is offered the day it lands. Every still is Nano Banana 2.1's (#1308),
+/// gains is offered the day it lands. Every still is Nano Banana 3's (#1308),
 /// so there is no model to pick and the descriptions are its limits.
 pub(super) fn image_schema(_: &mut SchemaGenerator) -> Schema {
     let sizes: Vec<_> = ImageResolution::ALL.map(ImageResolution::as_str).into();

@@ -33,7 +33,7 @@ impl ImageResolution {
 
 /// Which shape a generated still is.
 ///
-/// Every ratio Nano Banana 2.1 draws, at every size. Baked into the file the
+/// Every ratio Nano Banana 3 draws, at every size. Baked into the file the
 /// vendor returns, so it
 /// is a fact about the asset — and a still that is not the render's shape is
 /// not wrong, only fitted, the way any imported photograph is.

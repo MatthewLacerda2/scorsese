@@ -3,7 +3,7 @@
 //!
 //! # The free part
 //!
-//! `GET models/gemini-nano-banana-2.1`, the one image model scorsese uses
+//! `GET models/gemini-nano-banana-3`, the one image model scorsese uses
 //! (#1308), as [`veo`](super::veo) does for its tiers (#948). It proves the id
 //! is still served, and with both methods the product calls:
 //! `generateContent`, the method a [batch](crate::api::gemini::batch) is made
@@ -31,7 +31,7 @@
 //!
 //! No free call stands in for it, for [`veo`](super::veo)'s reason: a request
 //! the API is meant to refuse is the vendor's to start accepting. It is the
-//! smallest picture there is — 2.1 at 1K, no references, $0.0336 — and it is
+//! smallest picture there is — Nano Banana 3 at 1K, no references, $0.0336 — and it is
 //! quoted and held to the ceiling with the rest. The reply is base64 inside
 //! JSON, so a recording keeps it whole: that body is what replaces
 //! `fixtures/gemini/interaction.json`.
@@ -88,7 +88,7 @@ pub fn still() -> ImageRequest {
 /// What the still costs, in cents.
 pub fn still_cents() -> u64 {
     prices::image(&still(), PROMPT.chars().count(), 0)
-        .expect("Nano Banana 2.1 at 1K has a published rate")
+        .expect("Nano Banana 3 at 1K has a published rate")
         .cents
 }
 
@@ -102,7 +102,7 @@ pub(super) fn calls() -> Vec<String> {
     vec![
         format!("GET models/{MODEL} — free"),
         format!(
-            "draw one {SIDE}x{SIDE} still (Nano Banana 2.1, 1K, no references) — {}",
+            "draw one {SIDE}x{SIDE} still (Nano Banana 3, 1K, no references) — {}",
             dollars(from_cents(still_cents()), 2)
         ),
         format!(
@@ -279,7 +279,7 @@ mod tests {
         assert_eq!(
             serde_json::to_value(super::body()).unwrap(),
             json!({
-                "model": "gemini-nano-banana-2.1",
+                "model": "gemini-nano-banana-3",
                 "input": [{"type": "text", "text": super::PROMPT}],
                 "response_format": {
                     "type": "image",

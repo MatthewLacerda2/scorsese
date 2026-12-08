@@ -69,7 +69,7 @@ pub struct ResponseFormat {
 /// How the model works before it draws.
 #[derive(Debug, Clone, Serialize)]
 pub struct GenerationConfig {
-    /// `minimal`, `medium` or `high`, every one of which Nano Banana 2.1
+    /// `minimal`, `medium` or `high`, every one of which Nano Banana 3
     /// takes.
     pub thinking_level: &'static str,
 }
@@ -84,7 +84,7 @@ mod tests {
     #[test]
     fn a_drawing_with_one_reference_is_the_documented_body() {
         let body = Create {
-            model: "gemini-nano-banana-2.1",
+            model: "gemini-nano-banana-3",
             input: vec![
                 Input::Text {
                     text: String::from("a lighthouse at dusk"),
@@ -106,7 +106,7 @@ mod tests {
         assert_eq!(
             serde_json::to_value(&body).unwrap(),
             json!({
-                "model": "gemini-nano-banana-2.1",
+                "model": "gemini-nano-banana-3",
                 "input": [
                     {"type": "text", "text": "a lighthouse at dusk"},
                     {"type": "image", "mime_type": "image/png", "data": "QUJD"},
@@ -125,7 +125,7 @@ mod tests {
     #[test]
     fn a_thinking_level_rides_in_the_generation_config() {
         let body = Create {
-            model: "gemini-nano-banana-2.1",
+            model: "gemini-nano-banana-3",
             input: vec![Input::Text {
                 text: String::from("a lighthouse"),
             }],

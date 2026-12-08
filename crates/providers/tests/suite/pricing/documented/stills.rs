@@ -1,4 +1,4 @@
-//! *Stills*: Nano Banana 2.1's per-picture and input rates, and the batch share.
+//! *Stills*: Nano Banana 3's per-picture and input rates, and the batch share.
 
 use scorsese_core::ImageResolution;
 use scorsese_providers::api::gemini::MODEL;

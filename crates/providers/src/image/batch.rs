@@ -7,7 +7,7 @@
 //! run collects them ([`collect`](super::collect)).
 //!
 //! **Split by weight.** The Batch API is called per model, and every still is
-//! Nano Banana 2.1's, so one job holds them all — until inline requests weigh
+//! Nano Banana 3's, so one job holds them all — until inline requests weigh
 //! 20 MB, so a set heavy with reference pictures is split into as many as it
 //! takes. Each job is ordered on its own, so one refused leaves the others
 //! ordered.

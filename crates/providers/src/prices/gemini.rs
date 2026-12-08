@@ -1,4 +1,4 @@
-//! Nano Banana 2.1's published image rates, as the vendor's own page lists
+//! Nano Banana 3's published image rates, as the vendor's own page lists
 //! them — the one image model scorsese uses (#1308).
 //!
 //! Laid out to be read beside <https://ai.google.dev/gemini-api/docs/pricing>
@@ -19,7 +19,7 @@ use scorsese_core::ImageResolution;
 use super::checked::Checked;
 
 /// The day every rate below was last read off the vendor's page.
-const CHECKED: Checked = Checked::on(2026, 10, 15);
+const CHECKED: Checked = Checked::on(2026, 12, 8);
 
 /// What one size costs, and when somebody last confirmed it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -57,14 +57,13 @@ const fn row(
     }
 }
 
-/// Every size Nano Banana 2.1 draws, standard (not batch) tier: $30 a million
-/// output tokens, $1.50 a million input.
+/// Every size scorsese asks Nano Banana 3 for, standard (not batch) tier: $30
+/// a million output tokens, $1.50 a million input. It also draws 8K, which
+/// scorsese does not offer.
 ///
-/// The pricing page (last updated 2026-10-14, read 2026-10-15) gives these per
-/// picture. Its 1K and 2K figures are the image-generation page's token counts
-/// at $30 a million — 1,120 and 1,680 tokens. Its 4K figure is not: 2,520
-/// tokens would be $0.0756, and the page says $0.113. The billing page's
-/// figure is the one kept, since an estimate that errs should err high.
+/// The model's page (latest update December 2026, read 2026-12-08) gives these
+/// per picture, the same figures Nano Banana 2.1's had: 1,120, 1,680 and
+/// 3,780 output tokens at $30 a million, the last rounded down to $0.113.
 pub const RATES: &[Row] = &[
     row(ImageResolution::K1, 33_600, 150),
     row(ImageResolution::K2, 50_400, 150),

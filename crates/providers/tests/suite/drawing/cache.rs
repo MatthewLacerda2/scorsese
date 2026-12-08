@@ -68,7 +68,7 @@ fn naming_the_default_size_is_the_same_brief_and_another_size_is_not() {
 }
 
 /// A thinking level is part of the brief only when it is not the model's own:
-/// naming `medium` on 2.1 is what was drawn, `high` is a new picture.
+/// naming `medium` is what was drawn, `high` is a new picture.
 #[test]
 fn naming_the_default_thinking_is_the_same_brief_and_another_level_is_not() {
     let (dir, mut project, id) = sketched("thought", "a lighthouse at dusk");
@@ -81,7 +81,7 @@ fn naming_the_default_thinking_is_the_same_brief_and_another_level_is_not() {
     };
     asset_mut(&mut project, &id).image = Some(thinking(ImageThinking::Medium));
     generate(&mut project, &dir, &provider, Budget::unlimited(0)).expect("a run");
-    assert_eq!(provider.requests(), 1, "medium is 2.1's own default");
+    assert_eq!(provider.requests(), 1, "medium is the model's own default");
 
     asset_mut(&mut project, &id).image = Some(thinking(ImageThinking::High));
     generate(&mut project, &dir, &provider, Budget::unlimited(0)).expect("a run");

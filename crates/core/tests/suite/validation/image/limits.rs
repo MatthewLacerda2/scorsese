@@ -1,4 +1,4 @@
-//! What a still takes, as Google's page documents Nano Banana 2.1: every size
+//! What a still takes, as Google's page documents Nano Banana 3: every size
 //! and shape it offers, references per kind, and thinking levels.
 
 use super::drawing;

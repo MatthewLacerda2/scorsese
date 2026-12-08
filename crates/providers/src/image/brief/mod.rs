@@ -3,7 +3,7 @@
 //!
 //! [`video::brief`](crate::video::Brief)'s shape, smaller: a sentence, a
 //! size, an aspect, and the reference pictures read off disk. There is no
-//! model to choose: every still is Nano Banana 2.1's (#1308).
+//! model to choose: every still is Nano Banana 3's.
 //!
 //! # The money guarantee
 //!
@@ -14,9 +14,12 @@
 //! included, so writing the default out explicitly changes nothing; a thinking
 //! level goes in only when it is not the default, for the same reason, and so a
 //! brief written before levels existed keeps its fingerprint. The **model**
-//! line is still written, always [`MODEL`], so a 2.1 still drawn when there
-//! were four models to choose from keeps its fingerprint and its file; a still
-//! drawn by one of the other three is recognised by [`retired`].
+//! line is still written, always as [`FINGERPRINT_MODEL`]: frozen at the name
+//! Nano Banana 2.1 had, so a still drawn by 2.1 — when there were four models
+//! to choose from, or after, when it was the only one — keeps its fingerprint
+//! and its file now that Nano Banana 3 draws every new still, and is never
+//! drawn or billed again; a still drawn by one of the other three is
+//! recognised by [`retired`].
 //! A reference's **kind** is not in it: the vendor is never told it, so moving
 //! a picture from objects to characters sends the same request.
 //! The asset's `note` is not in it: a note is handed to nobody.
@@ -34,9 +37,14 @@ use crate::fingerprint::{self, Fingerprint};
 use crate::video::Still;
 use crate::video::brief::read_stills;
 
-/// The model every still is drawn by, as the fingerprint and the format have
-/// always spelled it.
-pub const MODEL: &str = "nano_banana_2.1";
+/// The model every still is drawn by, as an audit row names it.
+pub const MODEL: &str = "nano_banana_3";
+
+/// The model line every fingerprint writes, whichever model draws: the name
+/// the line had when Nano Banana 2.1 was the only model. Changing it moves
+/// every fingerprint, and every still already paid for would be drawn and
+/// billed again.
+const FINGERPRINT_MODEL: &str = "nano_banana_2.1";
 
 /// Everything one still asks for, gathered and resolved.
 #[derive(Debug, Clone, PartialEq)]
@@ -109,7 +117,7 @@ impl Brief {
         let thinking =
             Some(self.request.thinking()).filter(|level| *level != DEFAULT_IMAGE_THINKING);
         self.written_as(
-            MODEL,
+            FINGERPRINT_MODEL,
             self.request.size().as_str(),
             thinking.map(|level| level.as_str()),
         )

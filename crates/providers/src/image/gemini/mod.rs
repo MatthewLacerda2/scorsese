@@ -19,7 +19,7 @@ use crate::credentials::Secret;
 
 use super::{Batch, Brief, ImageProvider, ProviderError};
 
-/// Gemini's Nano Banana 2.1, as a provider.
+/// Gemini's Nano Banana 3, as a provider.
 #[derive(Debug, Clone)]
 pub struct GeminiProvider {
     gemini: Gemini,
@@ -207,7 +207,7 @@ mod tests {
             retired: None,
         };
         let sent = serde_json::to_value(create(&brief)).expect("serialises");
-        assert_eq!(sent["model"], "gemini-nano-banana-2.1");
+        assert_eq!(sent["model"], "gemini-nano-banana-3");
         assert_eq!(sent["response_format"]["aspect_ratio"], "16:9");
         assert_eq!(sent["response_format"]["image_size"], "2K");
     }

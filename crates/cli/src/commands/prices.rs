@@ -48,7 +48,7 @@ pub(crate) fn run() -> Result<()> {
     }
 
     println!();
-    println!("Nano Banana 2.1 (gemini-nano-banana-2.1), the one image model, per picture at");
+    println!("Nano Banana 3 (gemini-nano-banana-3), the one image model, per picture at");
     println!("its size, plus input per million tokens.");
     println!("Paid tier; there is no free tier.");
     println!();
