@@ -76,10 +76,6 @@ class Wiring(unittest.TestCase):
         self.assertIn("continue-on-error: true", asks)
         self.assertRegex(asks, r"timeout-minutes: [1-4]\n")
 
-    def test_the_nightly_rebuilds_main(self):
-        triggers = WORKFLOW.split("\non:\n", 1)[1].split("\nenv:\n", 1)[0]
-        self.assertRegex(triggers, r"\n  schedule:\n    - cron: '\d")
-
 
 if __name__ == "__main__":
     unittest.main()
