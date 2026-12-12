@@ -11,7 +11,7 @@ produced it.
 Merging is deliberately not the renderer's job. How a run was *executed* — on
 one runner or on four — is a property of the job, and the report is a statement
 about the code. Keeping the seam here is what lets both sharding callers —
-`mutants-on-request.yml` and the sweep (#790) — and `make mutants`,
+`mutants-on-request.yml` — and `make mutants`,
 which never shards, call the same renderer.
 
 Two things this will not do, both for the same reason: a report that quietly

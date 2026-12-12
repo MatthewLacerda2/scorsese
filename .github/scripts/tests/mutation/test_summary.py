@@ -13,7 +13,7 @@ test that imported the module and called `headline` directly would have passed
 throughout the bug, because the bug was never in `headline`.
 
 The other files here exercising this renderer — collapsing, the
-sweep's issue body, the shortfall — share these fixtures through
+shortfall — share these fixtures through
 `runs.py` (#1136).
 """
 

@@ -7,12 +7,10 @@ from __future__ import annotations
 # When the report describes less than it was asked about
 # ---------------------------------------------------------------------------
 #
-# Both callers can hand over a run that did not cover its subject, and for the
-# same underlying reason: a clock ran out. The sweep meets it when a crate
-# outgrows the six-hour job limit; an on-request run meets it when a scope is
-# large enough that even sharded across several runners its mutants do not fit
-# in the time each shard is given (#399). One vocabulary for both, because a
-# reader of either has the same question — *what is this silent about?*
+# A run can fail to cover its subject because a clock ran out: an on-request
+# run meets it when a scope is large enough that even sharded across several
+# runners its mutants do not fit in the time each shard is given (#399). The
+# reader's question is *what is this silent about?*
 #
 # The rule underneath is the one this repo applies to every signal: an absence
 # must never render as a clean bill of health. A partial run is worth having;

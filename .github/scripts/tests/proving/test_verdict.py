@@ -89,7 +89,7 @@ class RunsInFull(unittest.TestCase):
         self.assertIn(".cargo/config.toml", why)
 
     def test_a_path_only_named_like_a_key_is_not_one(self):
-        for path in ("docs/Cargo.lock.md", "tools/ci-apt-notes", ".github/workflows/coverage.yml",
+        for path in ("docs/Cargo.lock.md", "tools/ci-apt-notes", ".github/workflows/release.yml",
                      ".cargo/mutants.toml", "docs/.cargo/config.toml.md"):
             with self.subTest(path=path):
                 self.assertFalse(proved_tree.keyed(path))

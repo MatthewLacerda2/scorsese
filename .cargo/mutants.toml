@@ -2,12 +2,10 @@
 #
 # Mutation testing answers the question coverage cannot: *if this line were
 # wrong, would anything notice?* A line can be executed by ten tests and
-# asserted on by none. Two things route the result: requests —
+# asserted on by none. Requests route the result —
 # `make mutants-remote` dispatching `.github/workflows/mutants-on-request.yml`,
-# or `make mutants` locally — scoped to the crate, files or diff an agent names,
-# and `.github/workflows/mutation-sweep.yml`, which sweeps one whole crate of the
-# surface below when dispatched, so that the code nobody asked about can be audited too.
-# No pull request runs it (#651). `docs/mutation-testing.md` holds the policy this file implements —
+# or `make mutants` locally — scoped to the crate, files or diff an agent names.
+# No pull request runs it (#651), and nothing runs it on a timer. `docs/mutation-testing.md` holds the policy this file implements —
 # including what to do with a survivor.
 #
 # Run it:
@@ -130,8 +128,8 @@
 #   `assistant/prompt.rs`, `http/disposition.rs`, `credits/mod.rs` and
 #   `credits/tool.rs`, `accounts/secret.rs`, `accounts/throttle/{counter,
 #   key}.rs`, `library/kind.rs`, `renders/settings.rs` — come to about 200
-#   mutants, so a sweep of them is the hours the decision kept out, and the
-#   sweep has no Postgres to run them against anyway. What would reopen it is
+#   mutants, so a run over them is the hours the decision kept out, and the
+#   runners have no Postgres to run them against anyway. What would reopen it is
 #   a way to give one package a narrower test command, or those modules
 #   moving a layer down where their tests need no database. Until then they
 #   are hand-run (`docs/mutation-testing.md`, *Off the surface*).
@@ -149,8 +147,8 @@
 #   to be corrected quietly.
 # - `tools/lint` — its own workspace, not reachable from this one at all.
 #
-# Adding a crate here is a deliberate change: it moves what a request and the
-# sweep cost, so make it in its own commit with the measured before-and-after.
+# Adding a crate here is a deliberate change: it moves what a request
+# costs, so make it in its own commit with the measured before-and-after.
 # (The cost records below were written while a mutation job ran on every pull
 # request; they are kept as what was measured, not as what a pull request
 # pays now — since #651 it pays nothing.)
@@ -168,7 +166,7 @@
 #   touch `crates/zimmer` costs exactly what it did before. A PR that does now
 #   gets a signal where it previously got silence, priced by the size of its own
 #   diff — not by the 1300 above, which is a ceiling nobody pays per PR.
-# - **Is the surface earning its keep?** A *partial* sweep — 53 of zimmer's
+# - **Is the surface earning its keep?** A *partial* run — 53 of zimmer's
 #   1300 mutants, stopped on purpose rather than run out — came back 38 caught,
 #   10 missed, 5 unviable. A catch rate around four in five on first contact is
 #   the answer that makes a surface worth having: the crate's tests already
@@ -198,11 +196,8 @@
 #   The `mutants` job runs `--in-diff`, so this file decides which of a diff's
 #   changed lines are mutable and never how many get mutated. 66 is a ceiling
 #   nobody pays per pull request.
-# - **What the sweep pays: a slot of its own.** The sweep's rotation is
-#   derived from the globs below (`.github/scripts/mutants/rotation.py`, #431),
-#   so `scorsese-providers` is one more crate a sweep can be dispatched over.
-#   It was briefly a gap instead: the rotation was a hand-written list that did
-#   not include it.
+# - **What a whole-crate request pays: a scope of its own.**
+#   `scorsese-providers` is one more crate a request can be dispatched over.
 #
 # What #760's widening cost, measured in a cloud container (4 cores, 15 GB,
 # `CARGO_INCREMENTAL=0`), cargo-mutants 27.1.0:
@@ -214,14 +209,14 @@
 #   providers 217 · mcp 1006. The floor moved from 3000 to 7000 with it: the
 #   old one sat under a count that had already more than doubled, so a
 #   collapse to half the surface would have passed it.
-# - **What the sweep pays: a sixth week, and the slowest one.** A sample of
+# - **What a whole-crate request pays: the slowest one.** A sample of
 #   11 mutants in `crates/mcp/src/tools/confirm.rs` at `--jobs 2` took 9m 20s,
 #   baseline included: about 72s a mutant (35-190s to build, ~27s to test), so
 #   ~36s of wall clock each with two running. **Extrapolated, not measured:**
-#   1006 × 36s ≈ 10 hours, against the sweep's five-hour step. #790 split
-#   every sweep into four parallel shards merged back into one report, which
+#   1006 × 36s ≈ 10 hours, against a five-hour step. #790 split
+#   a run into four parallel shards merged back into one report, which
 #   puts mcp at ~2½ hours a shard by the same extrapolation; a shard that is
-#   still cut short says so (the sweep reports a truncated run as one).
+#   still cut short says so (the report names a truncated run as one).
 # - **What a request pays: nothing until it touches these paths**, and then by
 #   the size of its own diff, as above.
 examine_globs = [
@@ -992,11 +987,10 @@ exclude_re = [
 # of trying. cargo-mutants 27.1.0 takes `--jobs` from the command line or from
 # `CARGO_MUTANTS_JOBS`, and from nowhere else — `cargo mutants --emit-schema
 # config` prints what a config file is allowed to hold and `jobs` is not on the
-# list. So all three callers pass the flag: the `mutants` target in `Makefile`,
-# the shards in `.github/workflows/mutants-on-request.yml`, and the sweep in
-# `.github/workflows/mutation-sweep.yml`. This is where the reason lives, once,
-# and each of them points here rather than restating it — three places holding
-# a bare number and no argument is how they came apart to begin with (#398).
+# list. So both callers pass the flag: the `mutants` target in `Makefile` and the
+# shards in `.github/workflows/mutants-on-request.yml`. This is where the reason
+# lives, once, and each of them points here rather than restating it — places
+# holding a bare number and no argument is how they came apart to begin with (#398).
 #
 # Left unset the default is the CPU count, and that is the wrong resource to
 # size against. Every job is a whole cargo build inside its own copy of the
@@ -1067,8 +1061,7 @@ test_tool = "nextest"
 #   change to `scorsese-compositor` rebuilds `scorsese-render` and
 #   `scorsese-golden` behind it and then renders 44 fixtures through ffmpeg.
 #   Those 224 go from about twelve minutes to over four hours on the machine this
-#   is developed on, against the six-hour job limit the sweep already
-#   sizes itself to.
+#   is developed on, against the six-hour job limit.
 # - **It is two settings, not one.** At the 30-second floor above, the
 #   golden-inclusive run reports TIMEOUT instead of an outcome — two of its first
 #   three mutants did — because a 48-second test against a baseline timed at two

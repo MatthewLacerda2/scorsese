@@ -6,8 +6,7 @@ this is what the workflow asks to make sense of it. Three spellings:
 
 - **`diff`** — the lines this branch changed against `origin/main`, exactly the
   question `make mutants` asks locally.
-- **a package name** (`scorsese-core`) — the whole crate, as the sweep
-  runs it. `cargo mutants -p` narrows before any mutant exists, so nothing
+- **a package name** (`scorsese-core`) — the whole crate. `cargo mutants -p` narrows before any mutant exists, so nothing
   from another crate comes along.
 - **anything else** — one or more git pathspec globs, space-separated
   (`crates/core/src/keyframe/mod.rs`, `'crates/zimmer/src/song/**'`). `**`

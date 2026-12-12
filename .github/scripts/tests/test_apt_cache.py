@@ -175,7 +175,7 @@ class Workflow(unittest.TestCase):
                 cached.append(f"{path.stem}/{name}")
                 with self.subTest(job=f"{path.name}: {name}"):
                     self.assertEqual(problems(block, saves=path.name == "ci.yml"), [])
-        for name in ("ci/check", "ci/app", "coverage/coverage", "mutants-on-request/shard", "mutation-sweep/shard"):
+        for name in ("ci/check", "ci/app", "mutants-on-request/shard"):
             self.assertIn(name, cached)
 
     def test_the_read_only_key_is_the_one_check_saves_under(self):

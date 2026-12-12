@@ -32,8 +32,8 @@ one of them on the job's env, which lives in the workflow. A push that changes
 any `CACHE_KEYED_*` path since the previous tip, or the workflow itself, runs
 everything, so the new key's cache is written by `main` and a dependency bump is
 proven on `main`. Any other push leaves the keys, and so the saved caches, as
-they were. What moves with no file (the runner image the apt key names) is the
-nightly's: `ci.yml`'s `schedule` builds `main` in full and saves.
+they were. What moves with no file (the runner image the apt key names) moves
+when the next push that runs everything saves.
 
 **A superseded push skips.** A merge train lands its members as one squash
 each, seconds apart (#1757), so every push but the last carries a tree no run
@@ -182,7 +182,7 @@ def against_main(run: dict, heads: frozenset[str] = frozenset()) -> bool:
     once its pull request merges (#1769), so a run that lists none counts when
     its head is one of `heads`, the pull requests into `main` merged as the
     pushed commit."""
-    if run.get("event") in ("push", "schedule"):
+    if run.get("event") == "push":
         return run.get("head_branch") == "main"
     if run.get("event") == "workflow_dispatch":
         return str(run.get("head_branch") or "").startswith(TRAIN_PREFIX)

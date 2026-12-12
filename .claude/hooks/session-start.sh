@@ -28,7 +28,7 @@ cd "${CLAUDE_PROJECT_DIR:-$(dirname "$0")/../..}" || exit 0
 
 # The versions CI and the brief pin. cargo-deny must be 0.19 or newer: older
 # releases cannot parse the advisory database's CVSS 4.0 entries. cargo-mutants
-# is the version `.github/workflows/mutation-sweep.yml` runs.
+# is the version `.github/workflows/mutants-on-request.yml` runs.
 # `.github/scripts/tests/test_tool_pins.py` holds NEXTEST, DENY, MUTANTS,
 # TERRAFORM and RCLONE to the versions the workflows install (#1370, #1226): bump a
 # workflow's `tool:` with its line here.

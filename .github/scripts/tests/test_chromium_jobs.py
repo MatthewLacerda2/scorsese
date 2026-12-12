@@ -140,7 +140,7 @@ class Workflow(unittest.TestCase):
                 seen.append(f"{path.stem}/{name}")
                 with self.subTest(job=f"{path.name}: {name}"):
                     self.assertEqual(problems(block), [])
-        for name in ("ci/check", "ci/regression", "coverage/coverage", "mutants-on-request/shard", "mutation-sweep/shard"):
+        for name in ("ci/check", "ci/regression", "mutants-on-request/shard"):
             self.assertIn(name, seen)
 
 

@@ -2,11 +2,9 @@
 """`.github/labels.json` is every label the repository's machinery names.
 
 The *Sync labels* workflow creates what that file lists, and GitHub quietly
-ignores a label a repository does not have: Dependabot opens its pull request
-unlabelled, and `make queue` never sees one waiting. So every label something
-relies on must be in the file (#1226):
+ignores a label a repository does not have, and `make queue` never sees a pull
+request waiting. So every label something relies on must be in the file (#1226):
 
-- what `dependabot.yml` puts on its pull requests;
 - `merge-watch.py`'s go-ahead (`QUEUE_LABEL`) and its ranks (`PRIORITY`);
 - `closing.py`'s stage labels (`STAGES`);
 - every label a skill or a `CLAUDE.md` tells an agent to put on (`` `x` label``,
@@ -45,14 +43,6 @@ def in_prose(text: str) -> set[str]:
     return {a or b for a, b in PROSE.findall(text)}
 
 
-def in_dependabot(text: str) -> set[str]:
-    return {
-        label
-        for found in re.findall(r"^\s*labels:\s*\[([^\]]*)\]", text, re.M)
-        for label in re.findall(r"[\"']([^\"']+)[\"']", found)
-    }
-
-
 def claude_mds() -> list[Path]:
     """Every `CLAUDE.md`, without walking a build directory's millions of files."""
     found = []
@@ -66,7 +56,6 @@ def named() -> dict[str, set[str]]:
     """Each place, and the labels it names."""
     watch = (SCRIPTS / "merge-watch.py").read_text(encoding="utf-8")
     places = {
-        ".github/dependabot.yml": in_dependabot((ROOT / ".github/dependabot.yml").read_text(encoding="utf-8")),
         "merge-watch.py": {assigned(watch, "QUEUE_LABEL"), *assigned(watch, "PRIORITY")},
         "closing.py": set(assigned((SCRIPTS / "closing.py").read_text(encoding="utf-8"), "STAGES")),
     }
@@ -88,10 +77,9 @@ class Labels(unittest.TestCase):
         defined = {l["name"] for l in json.loads((ROOT / ".github/labels.json").read_text(encoding="utf-8"))}
         self.assertEqual(problems(named(), defined), [])
 
-    def test_prose_and_dependabot_forms_are_read(self) -> None:
+    def test_prose_forms_are_read(self) -> None:
         text = "carries the `agent` label; `architecture`-label work; labelled **`queue`**; label `minor`"
         self.assertEqual(in_prose(text), {"agent", "architecture", "queue", "minor"})
-        self.assertEqual(in_dependabot('    labels: ["queue", "dependencies"]\n'), {"queue", "dependencies"})
         self.assertEqual(assigned('PRIORITY = {"bug": 2}\nX = 1\n', "PRIORITY"), {"bug": 2})
 
     def test_an_undefined_label_is_named(self) -> None:

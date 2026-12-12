@@ -3,8 +3,7 @@
 Text checks over the workflow: the job and step names `BUILT` reads exist, the
 `changes` job asks only on a push and folds the answer into `code` and
 `proved`, a broken lookup cannot fail `changes`, every job a proved push skips
-is one `BUILT` checks or one that has nothing to build, and the nightly that
-rebuilds `main` in full is there.
+is one `BUILT` checks or one that has nothing to build.
 """
 
 from __future__ import annotations
@@ -75,10 +74,6 @@ class Wiring(unittest.TestCase):
         self.assertIn("if: github.event_name == 'push' && steps.diff.outputs.code != 'false'", asks)
         self.assertIn("continue-on-error: true", asks)
         self.assertRegex(asks, r"timeout-minutes: [1-4]\n")
-
-    def test_the_nightly_rebuilds_main(self):
-        triggers = WORKFLOW.split("\non:\n", 1)[1].split("\nenv:\n", 1)[0]
-        self.assertRegex(triggers, r"\n  schedule:\n    - cron: '\d")
 
 
 if __name__ == "__main__":

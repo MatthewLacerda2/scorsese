@@ -26,8 +26,8 @@
 # finds *its* run among others on the same branch, since a dispatch returns no
 # run id to the caller.
 #
-# It is a signal and never a gate, like the sweep: nothing here is a required
-# check, and it never runs on a pull request. Unlike the sweep it goes red when
+# It is a signal and never a gate: nothing here is a required
+# check, and it never runs on a pull request. It goes red when
 # it has no honest report to give — a scope that matched nothing on the
 # surface, a plan that did not deliver — because the caller is a command that
 # must tell "no survivors" from "no answer", and the run's conclusion is what it

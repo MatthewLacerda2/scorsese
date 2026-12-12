@@ -10,7 +10,7 @@ levels ascended, which a clip playing at a constant level satisfies by chance
 about half the time. Replacing `Gain::at`'s body with a constant left that test
 green — the definition of a surviving mutant.
 
-#8 made the ramp assertions real, and the first full sweep then found the same
+#8 made the ramp assertions real, and the first full-surface run then found the same
 gap one layer down: the *arithmetic* under the ramp was still unpinned, and
 `Mix::add` could mix by **subtraction** with the whole suite green. Closing that
 (#60) took assertions of a different kind — the sample is those two sources
@@ -29,15 +29,15 @@ Per CLAUDE.md's gates-vs-signals rule, this audits quality; it does not prove
 correctness — so it is **not on any pull request** (#651). A merge waits for
 the whole CI run, and a mutation job in that run made every merge wait for a
 report that could not change whether it merged, while its shards held runners
-sibling pull requests were queueing for. It runs in three places instead, none
-of them on a merge's clock:
+sibling pull requests were queueing for. It runs in two places instead, none
+of them on a merge's clock, and **nothing runs it on a timer**:
 
 - **On request, on GitHub's runners** — `make mutants-remote SCOPE=…`, over
-  exactly the crate, files or branch diff named. [Running it](#running-it).
+  exactly the crate, files or branch diff named (a whole crate is
+  `SCOPE=scorsese-core`). [Running it](#running-it).
 - **On this machine** — `make mutants`, the branch's diff.
-- **A whole crate, by hand** — [the sweep](#the-sweep).
 
-Nothing any of them finds can fail a build or block a merge. What *can* turn an
+Nothing either of them finds can fail a build or block a merge. What *can* turn an
 on-request run red is the absence of an honest answer: a collapsed surface, a
 scope with nothing on the surface, or a report with no plan behind it to write
 from — and `make mutants-remote` says so rather than printing zero survivors.
@@ -85,8 +85,8 @@ written:
   suite for every mutant, so a mutant in a pure helper pays the database suite
   like any other: about three minutes (240 tests, each with a database of its
   own) plus the rebuild, which over the ~200 pure-module mutants is hours, for
-  a signal nobody waits on — and the sweep has no Postgres to run it against.
-  There is no separate sweep for the server either. The pure modules are listed
+  a signal nobody waits on — and the runners have no Postgres to run it against.
+  The pure modules are listed
   in `.cargo/mutants.toml`, with what would reopen this.
 - **`app/`: out, for now.** It is its own cargo workspace, which the config
   cannot reach; it would need a config of its own.
@@ -141,8 +141,8 @@ count of mutations in scope is free *up front*:
   did not reach. `.github/scripts/mutants/merge.py` puts the shards back
   together, and a shard that was stopped, or that never reported at all, leaves
   the merged run stamped as unfinished. A whole large crate can land here
-  (`scorsese-zimmer` is past 3000 mutants); a narrower glob, or the
-  sweep, is the answer to that.
+  (`scorsese-zimmer` is past 3000 mutants); a narrower glob, or one crate at a time, is
+  the answer to that.
 
 The budget is enforced *inside* the step, measured from the job's start (#601),
 so a shard that runs out of time ends by uploading what it measured rather than
@@ -167,8 +167,7 @@ runner has 16 GB, and `--jobs 2` means two mutants at once, so two runaways
 together stop at 12 GiB and leave the runner itself about 4. Measured when it
 was set (#651): every surface crate's tests pass under a 2 GiB cap, and
 rebuilding `scorsese-compositor`, the heaviest, links under 3 GiB — the cap is
-twice what a legitimate build needs. Both workflows that mutate carry it, each
-pointing at the *Mutate* step of `mutants-on-request.yml` for the arithmetic.
+twice what a legitimate build needs. `mutants-on-request.yml` carries it; the arithmetic is in its *Mutate* step.
 `make mutants` does not: on your own machine the trade is yours.
 
 The browser is the one exception. chrome-headless-shell reserves tens of GiB of
@@ -176,74 +175,13 @@ address space it never touches and cannot start under the cap, so the cap is a
 soft limit and the shards launch the browser through `tools/chromium/uncapped`,
 which raises it for that process alone (#1744).
 
-## The sweep
-
-Requests have a consequence worth naming: a line is audited when somebody
-thinks to ask about it, and otherwise never. A module whose tests were later
-weakened, or whose assertions moved to another crate, has nothing looking at
-it. So `.github/workflows/mutation-sweep.yml` sweeps the rest — no `--in-diff`,
-the whole crate — **one crate a run, and only when dispatched by hand**:
-
-```sh
-gh issue reopen 341                                      # where it reports
-gh workflow run mutation-sweep.yml -f crate=scorsese-core
-```
-
-The crates
-are not listed anywhere: `.github/scripts/mutants/rotation.py` reads them out
-of `examine_globs` in `.cargo/mutants.toml`, one week for each crate a glob
-points into, in the order the globs first name it — today `core`,
-`compositor`, `render`, `zimmer`, `providers` and `mcp` — and the default
-`crate=rotation` takes whichever the calendar week is on. It used to
-be a hand-written list, and when `providers`' `synth/` subtree joined the
-surface the list never heard of it (#431); a glob added now is a week added.
-The workflow's hand-pickable `workflow_dispatch` list is the one copy left,
-and the script tests hold it to the derived rotation.
-
-Before it sweeps, the sweep checks the whole surface against the
-`surface-floor:` line, the same as every other run (#388). A collapsed week
-sweeps nothing: it writes one row into the history saying the surface had
-collapsed — the count and the floor, never a catch rate — and fails the job.
-A missing row would read like a sweep that never ran, and a percentage over
-six mutants would be a lie in a column read for its shape.
-
-A crate at a time and not the whole surface in one run, for a reason that was
-measured rather than assumed: the whole surface extrapolates to seven to ten
-hours on a GitHub-hosted runner against a six-hour job limit. The workflow's
-header carries the arithmetic and says plainly which half of it is a
-measurement. One crate alone did not fit either: `mcp`'s 1006 mutants
-extrapolate to about ten hours against the five-hour step (each mutant rebuilds
-a crate sitting on `render` and `providers`; `.cargo/mutants.toml` has the
-measurement). So every sweep's crate runs as four parallel shards
-(`cargo mutants --shard k/4`), merged back into one report by
-`mutants/merge.py` exactly as a request's are (#790). The subject is still the
-whole crate every time, so its history row stays comparable; only the wall
-clock is divided.
-
-It reports into **one issue that rewrites itself** — [#341][sweep] — using the
-same renderer every other mutation report goes through. The report at the top is
-replaced every run; the catch-rate table underneath only ever gains a row,
-because one catch rate is a number and the question is whether it is moving.
-The issue is closed while nobody is sweeping, and the sweep refuses a closed
-one before it builds anything: reopen it first, close it once the report is
-read.
-
-A sweep that is cut short says so, in the report and in its history row. A
-truncated sweep reporting as a complete one is the one outcome worse than no
-sweep at all.
-
-Same standing as a request: a signal, nothing it
-finds blocks anything, and a survivor it turns up is triaged exactly as below.
-
-[sweep]: https://github.com/MatthewLacerda2/scorsese/issues/341
-
 ## Running it
 
 On GitHub's runners — the default, because nothing compiles here:
 
 ```sh
 make mutants-remote SCOPE=diff                          # this branch against origin/main
-make mutants-remote SCOPE=scorsese-zimmer               # one crate, as the sweep runs it
+make mutants-remote SCOPE=scorsese-zimmer               # one whole crate
 make mutants-remote SCOPE='crates/core/src/keyframe/**' # files, while writing them
 ```
 
@@ -324,8 +262,8 @@ measured in gigabytes. On the development machine the default OOM-killed the
 agent session twice in one day, and the kernel named the wrong thing when it
 did: Claude Code runs with `oom_score_adj: 200`, so it is reaped as the
 preferred victim while the compilers that ate the RAM carry on. The symptom is
-a dead terminal, three layers from the cause (#398). All three callers pass
-`--jobs 2` — `make mutants`, the on-request workflow and the sweep — and the argument for
+a dead terminal, three layers from the cause (#398). Both callers pass
+`--jobs 2` — `make mutants` and the on-request workflow — and the argument for
 the number is written once, in `.cargo/mutants.toml` under *How wide a run fans
 out*, because cargo-mutants has no config key to hold it. It is two *per
 shard*, and stays two when a request fans out across several: each shard is
@@ -384,8 +322,7 @@ rows in it is short because there is genuinely something to read.
 Two banners, and they are separate claims:
 
 - **"This run did not finish"** — cargo-mutants recorded a start and no end, so
-  it was stopped rather than completed. For the sweep that is a crate outgrowing
-  the six-hour job limit; for a request it is a shard reaching its budget.
+  it was stopped rather than completed: a shard reaching its budget.
 - **"N of M mutations in scope were not measured"** — how much of the scope
   nobody looked at, in mutations. Only an on-request run prints it, because
   only it knows the number `--list` gave before the run started.

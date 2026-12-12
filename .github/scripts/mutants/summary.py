@@ -16,7 +16,7 @@ tests never reach it, this deliberately does not guess: see [`NOTHING_CAUGHT`]
 and #449 for what guessing cost.
 
 `make mutants` runs the same diff-scoped question an on-request run's `diff`
-scope asks, and feeds the result through here. By hand, against a sweep of the whole scoped surface:
+scope asks, and feeds the result through here. By hand, against the whole scoped surface:
 
     cargo mutants
     python3 .github/scripts/mutants/summary.py mutants.out/outcomes.json
@@ -24,16 +24,14 @@ scope asks, and feeds the result through here. By hand, against a sweep of the w
 Python and not jq for the reason coverage gives: python3 is the one of the two
 that is always already there.
 
-There are several callers and one renderer, which is the point. `make mutants`
+There are two callers and one renderer, which is the point. `make mutants`
 and `mutants-on-request.yml` take the report as it comes out above — the
-latter as the artifact `make mutants-remote` prints. `mutation-sweep.yml` asks
-for `--issue-body` instead: the same report, wrapped as the body of the sweep's tracking issue and
-followed by a catch-rate history that carries over from the body it is handed.
-A second renderer for the same data is how the two would drift.
+latter as the artifact `make mutants-remote` prints. A second renderer for the
+same data is how the two would drift.
 
-Three parts stand on their own and live in the `mutants_summary` package
-beside this file (#1136): `rows` renders one survivor, `shortfall` what a run
-that did not finish owes its reader, and `sweep` the issue body.
+Two parts stand on their own and live in the `mutants_summary` package
+beside this file (#1136): `rows` renders one survivor, and `shortfall` what a
+run that did not finish owes its reader.
 
 The on-request workflow shards a large scope across several runners, and this
 renderer is deliberately unaware of that: `mutants/merge.py` puts the shards
@@ -57,7 +55,7 @@ import argparse
 import json
 import re
 import sys
-from datetime import datetime, timezone
+from datetime import datetime
 from pathlib import Path
 
 # The package beside this script, importable however the script was loaded —
@@ -68,14 +66,6 @@ if HERE not in sys.path:
 
 from mutants_summary.rows import row  # noqa: E402
 from mutants_summary.shortfall import shortfall  # noqa: E402
-# `mutants/collapsed.py` writes the same issue body, through these.
-from mutants_summary.sweep import (  # noqa: E402,F401
-    HISTORY_HEADING,
-    HISTORY_MARKER,
-    history_row,
-    previous_rows,
-    sweep_body,
-)
 
 # Above this many survivors in one file, the rows stop being a worklist: what a
 # reader learns from the fifteenth is what the first already told them, and the
@@ -368,27 +358,6 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
         " number is known before the run and survives the run being stopped."
         " A report that covers fewer than this says so, and by how many",
     )
-    parser.add_argument(
-        "--issue-body",
-        type=Path,
-        metavar="CURRENT",
-        help="render the sweep's whole issue body instead of the bare report,"
-        " carrying the catch-rate history over from the issue's current body"
-        " in this file (an empty or missing file starts the history)",
-    )
-    parser.add_argument(
-        "--subject",
-        default="",
-        help="what this sweep covered, named in its history row (e.g. a crate)",
-    )
-    parser.add_argument(
-        "--run-url", default="", help="the CI run this reading came from, linked in its row"
-    )
-    parser.add_argument(
-        "--now",
-        default=datetime.now(timezone.utc).strftime("%Y-%m-%d"),
-        help="the date recorded in the history row; defaults to today, UTC",
-    )
     return parser.parse_args(argv)
 
 
@@ -421,13 +390,7 @@ def main() -> None:
     )
     report = "\n".join(out + [FOOTER])
 
-    if args.issue_body is None:
-        print(report)
-        return
-
-    current = args.issue_body.read_text() if args.issue_body.exists() else ""
-    row = history_row(data, args.subject or "the scoped surface", args.now, args.run_url)
-    print(sweep_body(report, [row, *previous_rows(current)]))
+    print(report)
 
 
 if __name__ == "__main__":
