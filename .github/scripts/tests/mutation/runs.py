@@ -86,41 +86,6 @@ def render(*outcome_list: dict, **counts: int) -> str:
     return result.stdout
 
 
-def sweep(previous: str | None, *outcome_list: dict, **counts: int) -> str:
-    """The sweep's whole issue body, given the body it is replacing."""
-    with tempfile.TemporaryDirectory() as tmp:
-        path = Path(tmp) / "outcomes.json"
-        missed = sum(1 for o in outcome_list if o["summary"] == "MissedMutant")
-        path.write_text(
-            json.dumps(
-                outcomes(
-                    total_mutants=len(outcome_list),
-                    missed=missed,
-                    caught=len(outcome_list) - missed,
-                    outcomes=list(outcome_list),
-                    **counts,
-                )
-            )
-        )
-        body = Path(tmp) / "current.md"
-        if previous is not None:
-            body.write_text(previous)
-        result = run(
-            path,
-            "Crate `scorsese-core`.",
-            "--issue-body",
-            str(body),
-            "--subject",
-            "scorsese-core",
-            "--run-url",
-            "https://example.invalid/run/1",
-            "--now",
-            "2026-08-17",
-        )
-    assert result.returncode == 0, result.stderr
-    return result.stdout
-
-
 def report(*outcome_list: dict, scope: str = "", args: tuple[str, ...] = (), **counts: int) -> str:
     """The report for this run, rendered with whatever extra argv is passed."""
     with tempfile.TemporaryDirectory() as tmp:

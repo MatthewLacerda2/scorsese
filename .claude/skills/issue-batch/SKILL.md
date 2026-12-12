@@ -226,8 +226,8 @@ file mid-batch, and a new label-priority leader is started next. But start
 within the limits above: an unstarted issue is a rebase not yet paid for.
 `planning` and `human` are the only stop.
 
-Dependabot's pull requests label themselves `queue` and need nothing, except
-the Actions one, which only ever proposes majors: read it, and label it if fine.
+Dependabot only opens security updates (version updates are off), and its pull
+requests do not label themselves: read one, and label it `queue` if fine.
 
 ## Briefing a local subagent
 

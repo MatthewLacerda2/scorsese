@@ -57,7 +57,7 @@ resource "github_repository_vulnerability_alerts" "scorsese" {
 }
 
 # A pull request from Dependabot whenever an alert has a fixed version.
-# `.github/dependabot.yml` keeps the monthly version updates beside it.
+# Version updates are off: nothing here runs on a timer (#1823).
 resource "github_repository_dependabot_security_updates" "scorsese" {
   repository = github_repository_vulnerability_alerts.scorsese.repository
   enabled    = true

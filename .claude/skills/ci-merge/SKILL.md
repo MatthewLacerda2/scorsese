@@ -11,7 +11,7 @@ keep it.
 ## What a ready pull request claims
 
 **A ready pull request claims it passes; a draft makes no such claim.** CI runs
-on ready pull requests and on `main` (nightly, and on a push no run proved),
+on ready pull requests and on `main` (on a push no run proved),
 nowhere else, so a red run always means a claim was broken. A draft is **how
 work survives** a session that ends badly; the durable context is the
 **issue**, written to be read cold. Never rely on a hand-back comment existing.
@@ -19,7 +19,7 @@ work survives** a session that ends badly; the durable context is the
 **Gates block on correctness; signals inform on quality.** Build, test,
 `clippy -D warnings`, the golden renders and the lint are hard gates: green to
 merge, no exceptions. Coverage, mutation testing and perf tracking are signals:
-they run when asked, never on a schedule or as a job in a pull request's CI
+they run when asked, never on a timer or as a job in a pull request's CI
 run, and never block a merge (*The mutation signal* below).
 
 **CI is a different computer.** GitHub-hosted `ubuntu-24.04`: cold, no GPU,
@@ -153,13 +153,12 @@ same five steps:
   status 5, naming the holder's pid: follow the running watch's log, or stop
   that pid first. A `git fetch` of your own in the main checkout can collide
   with the watch's (`cannot lock ref`): harmless, run it again.
-- **Dependabot labels its own pull requests `queue`**, all but GitHub Actions',
-  which only ever proposes majors and waits for a person to read and label it.
-  A red bot pull request is handed back like any other: read why, and fix it on
-  `main` or close it. **Its branch is never pushed to by hand**: the queue
+- **Dependabot's pull requests are security updates only** (version updates are
+  off), and they do not carry `queue` themselves: read one and label it if it is
+  fine. A red bot pull request is handed back like any other: read why, and fix
+  it on `main` or close it. **Its branch is never pushed to by hand**: the queue
   comments `@dependabot rebase` when it is behind and waits for the new head; a
-  change it needs is a pull request of its own off `main`. A bot pull request
-  without the label means the *Sync labels* workflow never ran.
+  change it needs is a pull request of its own off `main`.
 - **A hand-back stays out until its head changes.** Pushing a fix (or a rebase)
   is the whole of re-queueing it; one fixed in the description alone (an
   exception line) is re-queued with an empty commit.

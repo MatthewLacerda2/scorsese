@@ -100,13 +100,13 @@ and has paid the most rebases already.
 
 ## Dependabot labels itself, and goes after everything else
 
-Dependabot's pull requests (`.github/dependabot.yml`, #721) carry the `queue`
-label from the moment they open: the config adds it. They are semver-compatible
-lockfile bumps with nothing in the diff for anyone to read, so the go-ahead is
-CI alone, and an orchestrator labelling each by hand would add a step and no
-judgement. What keeps that safe is the order: a bot pull request goes after
-every other one, labelled or not ([`ordered`]), so a dependency bump never
-takes a turn from the work of the batch. It is recognised by its author
+Dependabot's pull requests (#721) are security updates now that the version
+updates are off (#1823), and they do not carry the `queue` label themselves:
+a person labels one once read. They are lockfile bumps with nothing in the
+diff for anyone to judge, so the go-ahead is CI alone. What keeps the order
+safe: a bot pull request goes after every other one, labelled or not
+([`ordered`]), so a dependency bump never takes a turn from the work of the
+batch. It is recognised by its author
 ([`is_bot`]) rather than by a label, because a label is something anybody can
 add or remove. What the queue does differently once it has taken one — it
 never force-pushes Dependabot's branch — is `merge-queue.py`'s.

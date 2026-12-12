@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""No workflow runs on a schedule, but the ones `SCHEDULED` names with a reason.
+"""Nothing in this repository runs on a timer (#1823).
 
-The signals (coverage, the mutation sweep) are dispatched by hand: a report
-nobody asked for is a report nobody reads, and a sweep whose tracking issue is
-closed goes red every week it fires (#341). This holds the workflows to that,
-so a `schedule:` cannot come back with a copied trigger block.
+The nightly, the weekly coverage and mutation sweep, and Dependabot's monthly
+version updates cost Actions minutes and mostly produced red runs agents then
+spent time on. A signal is dispatched by hand. This holds the workflows to
+that, so a `schedule:` cannot come back with a copied trigger block, and
+Dependabot's config file (the version updates' schedule) cannot either.
 """
 
 from __future__ import annotations
@@ -15,11 +16,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 WORKFLOWS = ROOT / ".github/workflows"
-
-# The exceptions, each with why it runs unasked.
-SCHEDULED = {
-    "ci.yml": "the nightly: a gate on `main`, and what saves `main`'s caches (#1758)",
-}
 
 # Where a YAML comment starts: a `#` at the line's start or after a space.
 COMMENT = re.compile(r"(^|\s)#.*$")
@@ -59,24 +55,22 @@ def workflows() -> list[Path]:
 
 
 class NoScheduledSignals(unittest.TestCase):
-    def test_only_the_named_workflows_run_on_a_schedule(self) -> None:
+    def test_no_workflow_runs_on_a_schedule(self) -> None:
         for path in workflows():
-            if path.name in SCHEDULED:
-                continue
             self.assertFalse(
                 scheduled(path.read_text(encoding="utf-8")),
-                f"{path.name} runs on a schedule. Signals are dispatched by hand"
-                " (docs/mutation-testing.md, *The sweep*): remove its `schedule:`"
-                " trigger, or name it in SCHEDULED here with the reason it runs unasked.",
+                f"{path.name} runs on a schedule. Nothing here runs on a timer"
+                " (#1823): remove its `schedule:` trigger and dispatch it by hand.",
             )
 
-    def test_every_exception_still_has_its_schedule(self) -> None:
-        for name in SCHEDULED:
-            path = WORKFLOWS / name
-            self.assertTrue(
-                path.exists() and scheduled(path.read_text(encoding="utf-8")),
-                f"{name} no longer runs on a schedule: take it out of SCHEDULED.",
-            )
+    def test_no_dependabot_version_updates_are_configured(self) -> None:
+        found = sorted(p.name for p in (ROOT / ".github").glob("dependabot.y*ml"))
+        self.assertEqual(
+            found,
+            [],
+            f"{found} schedules Dependabot's version updates, which are off (#1823)."
+            " Security alerts and updates are a repository setting, not a file here.",
+        )
 
     def test_a_schedule_is_seen_however_it_is_spelled(self) -> None:
         for on in (

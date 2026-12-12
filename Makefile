@@ -30,8 +30,8 @@
 # Gates block; signals inform (CLAUDE.md, "Gates vs. signals"). `make gates`
 # runs only gates. `make coverage`, `make mutants` and `make mutants-remote` are
 # signals and are opt-in precisely so a local run never trains anyone to treat
-# one as the other. CI runs neither on a pull request (#651) and neither on a
-# schedule: both run only when asked.
+# one as the other. CI runs neither on a pull request (#651) and nothing in
+# this repository runs on a schedule: both run only when asked.
 #
 # The last line `gates` prints is about one of those signals, and it is a
 # *report* rather than a run: whether `make mutants` has been run on this
@@ -779,6 +779,20 @@ queue: ## Rebase, wait for CI, merge each in turn. PRS="486 488", or WATCH=1 [SI
 
 ##@ Signals — informational, never a merge gate
 
+# What is excluded, and why:
+#
+# - `crates/golden` — test infrastructure; nothing ships it and nothing depends
+#   on it. Measuring how well the harness is tested measures the wrong thing,
+#   and it would flatter the average besides. `--exclude-from-report` and not
+#   `--exclude`: its tests still *run*, because rendering fixtures is a large
+#   part of what exercises `render` and `compositor`.
+# - `tools/lint` — its own workspace, deliberately outside
+#   `cargo test --workspace`. It would need a second instrumented build and a
+#   merged profile for a four-file tool whose own tests already run as a hard
+#   gate. Out, on cost.
+# - Integration tests themselves (`crates/*/tests/**`) — llvm-cov omits test
+#   targets from the report by default, which is right: a test file is 100%
+#   covered by definition.
 coverage: ## Which pub items no test reaches. A signal: no threshold, blocks nothing
 	@command -v cargo-llvm-cov >/dev/null 2>&1 || { \
 		echo "coverage: cargo-llvm-cov is not installed." >&2; \

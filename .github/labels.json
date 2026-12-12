@@ -47,7 +47,7 @@
   {
     "name": "dependencies",
     "color": "0366d6",
-    "description": "A Dependabot bump (.github/dependabot.yml): semver-compatible, merges through the queue, last."
+    "description": "A Dependabot security update: lockfile bumps that merge through the queue, last."
   },
   {
     "name": "agent",

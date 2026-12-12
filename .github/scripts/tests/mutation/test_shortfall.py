@@ -68,7 +68,7 @@ class WhatTheReportDoesNotCover(unittest.TestCase):
         self.assertIn("49 of 50 mutations", out)
 
     def test_without_the_count_the_report_is_what_it_always_was(self) -> None:
-        # The sweep does not pass one, and must go on rendering unchanged.
+        # `make mutants` does not pass one, and must go on rendering unchanged.
         out = report(caught("crates/core/src/keyframe.rs", 40))
 
         self.assertNotIn("were not measured", out)
