@@ -219,9 +219,8 @@ so its public API is rusty's contract (`crates/zimmer/CLAUDE.md`).
   number (`refs #N` leaves it open). The procedures are skills: batches,
   worktrees and cloud coders (`issue-batch`); gates, CI, merging (`ci-merge`).
 - **Gates vs. signals: block on correctness, inform on quality.** Signals
-  (coverage, mutation, perf) never hold a merge, and nothing here runs on a
-  timer: they run when asked. A branch that adds mechanism
-  asks for a mutation run before it is readied.
+  (coverage, mutation, perf) never hold a merge and run only when asked, never
+  on a timer. A branch that adds mechanism asks for a mutation run first.
 - **A convention a machine can check is a gate, not a sentence.** Finding what
   can be enforced is Claude's job: a new convention ships with its check, and a
   written one a check could hold gets it on Claude's own say-so. A check has
